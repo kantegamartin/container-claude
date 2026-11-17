@@ -169,7 +169,9 @@ fi
 
 GH_TOKEN_ARG=""
 if $GH_TOKEN_ENABLED; then
-  GH_TOKEN_ARG="-e GH_TOKEN=$(gh auth token)"
+  # Passed by name: a value on the command line shows in the host's process list.
+  export GH_TOKEN="$(gh auth token)"
+  GH_TOKEN_ARG="-e GH_TOKEN"
 fi
 
 UPDATE_ARG=""

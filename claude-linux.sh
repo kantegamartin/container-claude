@@ -112,6 +112,9 @@ fi
 
 [ "$(type -t cleanup_proxy)" = "function" ] && trap cleanup_proxy EXIT
 
+# Inherited by bwrap: --setenv would show the value in the host's process list.
+export GH_TOKEN="$(gh auth token)"
+
 bwrap \
   --setenv HOME "$HOME" \
   --bind "$PROJECT_FOLDER" "$PROJECT_FOLDER" \
@@ -155,7 +158,6 @@ bwrap \
   $SETUP_PODMAN \
   \
   --ro-bind "$HOME/.gitconfig" "$HOME/.gitconfig" \
-  --setenv GH_TOKEN "$(gh auth token)" \
   --unshare-all \
   --share-net \
   --die-with-parent \
