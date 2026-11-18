@@ -95,6 +95,7 @@ if $REBUILD || ! $CONTAINER_CMD image inspect "$IMAGE_NAME" >/dev/null 2>&1; the
     --build-arg USERNAME="$USERNAME" \
     ${JAVA_VERSION:+--build-arg JAVA_VERSION="$JAVA_VERSION"} \
     --build-arg INSTALL_GO_PYTHON="$INSTALL_GO_PYTHON" \
+    --build-arg JDK_REFRESH="$(date +%F)" \
     -t "$IMAGE_NAME" \
     -f "$SCRIPT_DIR/Containerfile.claude" \
     "$ENTRY_DIR"

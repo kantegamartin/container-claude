@@ -77,13 +77,18 @@ USER ${USERNAME}
 WORKDIR /home/${USERNAME}
 
 # --- SDKMAN + Java + Maven ---
-# Adjust JAVA_VERSION at build time:  --build-arg JAVA_VERSION=21.0.5-tem
-# Empty value installs the SDKMAN default (latest LTS)
+# JDK_MAJORS get the latest Temurin build each, reachable as ~/.sdkman/candidates/java/<major>.
+# JAVA_VERSION adds one exact version on top:  --build-arg JAVA_VERSION=21.0.5-tem
+ARG JDK_MAJORS="17 21 25"
+ARG DEFAULT_JDK_MAJOR=21
+# A new value re-runs the layers below, which is what makes a rebuild pick up new JDK builds
+ARG JDK_REFRESH=
 RUN curl -s "https://get.sdkman.io" | bash
+COPY update-jdks.sh /usr/local/bin/update-jdks.sh
+RUN echo "JDK refresh: $JDK_REFRESH" && bash /usr/local/bin/update-jdks.sh $JDK_MAJORS
 RUN bash -c "source $HOME/.sdkman/bin/sdkman-init.sh \
-    && sdk install java $JAVA_VERSION \
-    && sdk install java 17.0.17-tem \
-    && sdk install java 21.0.11-tem \
+    && if [ -n \"$JAVA_VERSION\" ]; then sdk install java $JAVA_VERSION; fi \
+    && sdk default java $DEFAULT_JDK_MAJOR \
     && sdk install maven"
 
 # --- Claude Code ---
